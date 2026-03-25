@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super AI Assistant - Jobs & Career Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+        :root { --primary: #2563eb; --primary-dark: #1d4ed8; --bg-dark: #111827; --bg-dark-secondary: #1f2937; --text-dark: #ffffff; --border-dark: #374151; }
+        body.dark-theme { background-color: var(--bg-dark); color: var(--text-dark); }
+        body.light-theme { background-color: #f9fafb; color: #1f2937; }
+        .container { max-width: 1280px; margin: 0 auto; }
+        header { padding: 1rem; border-bottom: 1px solid var(--border-dark); background: var(--bg-dark-secondary); }
+        header .container { display: flex; justify-content: space-between; align-items: center; }
+        .header-title { font-size: 1.5rem; font-weight: bold; }
+        .theme-toggle { background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; }
+        nav { display: flex; gap: 1rem; margin-top: 1rem; border-bottom: 1px solid var(--border-dark); padding: 0 1rem; }
+        nav button { padding: 0.75rem 1rem; background: none; border: none; color: inherit; cursor: pointer; border-bottom: 3px solid transparent; }
+        nav button.active { border-bottom-color: var(--primary); color: var(--primary); }
+        main { padding: 2rem 1rem; min-height: calc(100vh - 200px); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .chat-container { display: flex; flex-direction: column; height: 600px; border: 1px solid var(--border-dark); border-radius: 0.5rem; background: var(--bg-dark-secondary); overflow: hidden; }
+        .messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+        .message { display: flex; gap: 0.5rem; }
+        .message.user { justify-content: flex-end; }
+        .message-bubble { max-width: 70%; padding: 0.75rem 1rem; border-radius: 0.5rem; }
+        .message.user .message-bubble { background: var(--primary); color: white; }
+        .message.ai .message-bubble { background: var(--bg-dark); color: var(--text-dark); border: 1px solid var(--border-dark); }
+        .chat-input-area { padding: 1rem; border-top: 1px solid var(--border-dark); display: flex; gap: 0.5rem; }
+        .chat-input { flex: 1; padding: 0.75rem; border: 1px solid var(--border-dark); border-radius: 0.5rem; background: var(--bg-dark); color: var(--text-dark); }
+        .send-btn { padding: 0.75rem 1.5rem; background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; }
+        .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .job-card { border: 1px solid var(--border-dark); border-radius: 0.5rem; padding: 1.5rem; background: var(--bg-dark-secondary); }
+        .job-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .job-salary { background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 1rem; display: inline-block; font-size: 0.85rem; margin-bottom: 1rem; }
+        .job-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .skill-tag { background: var(--bg-dark); padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.8rem; color: #9ca3af; }
+        .job-actions { display: flex; gap: 0.5rem; }
+        .btn { flex: 1; padding: 0.5rem; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 500; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #f97316; color: white; }
+        .admin-form { max-width: 600px; display: flex; flex-direction: column; gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group input, .form-group select { padding: 0.75rem; border: 1px solid var(--border-dark); border-radius: 0.5rem; background: var(--bg-dark); color: var(--text-dark); }
+        .save-btn { padding: 0.75rem 1.5rem; background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; }
+        .notification { position: fixed; top: 1rem; right: 1rem; padding: 1rem; background: var(--primary); color: white; border-radius: 0.5rem; z-index: 1000; }
+        .demo-notice { background: #f59e0b; color: #78350f; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+        .suggested-topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .topic-btn { padding: 0.5rem 1rem; background: var(--bg-dark); border: 1px solid var(--border-dark); border-radius: 1rem; color: inherit; cursor: pointer; }
+        @media (max-width: 768px) { .jobs-grid { grid-template-columns: 1fr; } .chat-container { height: 400px; } }
+    </style>
+</head>
+<body class="dark-theme">
+    <header>
+        <div class="container">
+            <div class="header-title">🚀 Super AI Assistant</div>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('chat')">💬 Chat</button>
+            <button class="nav-btn" onclick="switchTab('jobs')">💼 Jobs</button>
+            <button class="nav-btn" onclick="switchTab('admin')">⚙️ Admin</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="chat" class="tab-content active">
+            <div class="demo-notice">ℹ️ <strong>Demo Mode:</strong> यह एक demo है। Future में real AI integration होगा! 🚀</div>
+            <div class="chat-container">
+                <div class="messages" id="messages">
+                    <div class="message ai"><div class="message-bubble">नमस्ते! मैं आपका AI Assistant हूँ। कोई सवाल पूछो! 🎯</div></div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="अपना सवाल पूछो..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" onclick="sendMessage()">📤</button>
+                </div>
+            </div>
+            <div class="suggested-topics">
+                <button class="topic-btn" onclick="setTopic('Jobs')">Jobs</button>
+                <button class="topic-btn" onclick="setTopic('Interview')">Interview</button>
+                <button class="topic-btn" onclick="setTopic('Skills')">Skills</button>
+                <button class="topic-btn" onclick="setTopic('Salary')">Salary</button>
+            </div>
+        </div>
+
+        <div id="jobs" class="tab-content">
+            <h2 style="margin-bottom: 1.5rem;">💼 Jobs & Alerts</h2>
+            <div class="jobs-grid" id="jobsGrid"></div>
+        </div>
+
+        <div id="admin" class="tab-content">
+            <h2 style="margin-bottom: 1.5rem;">⚙️ Admin Dashboard</h2>
+            <div class="admin-form">
+                <div class="form-group">
+                    <label>Assistant Name</label>
+                    <input type="text" id="assistantName" value="Super AI Assistant">
+                </div>
+                <div class="form-group">
+                    <label>Theme</label>
+                    <select id="themeSelect" onchange="changeTheme(this.value)">
+                        <option value="dark">Dark Mode</option>
+                        <option value="light">Light Mode</option>
+                    </select>
+                </div>
+                <button class="save-btn" onclick="saveSettings()">💾 Save Settings</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const demoResponses = {
+            job: ['💼 आप किस field में job ढूंढ रहे हैं?', '📊 IT और Data Science में ज्यादा demand है।', '🎯 Best jobs के लिए skills को strong करो।'],
+            interview: ['🎤 Interview के लिए confident रहो।', '📝 Common questions: "Tell me about yourself"', '💡 Research करो, Practice करो, Eye contact रखो'],
+            skill: ['🎓 Important skills: Communication, Problem Solving', '💻 Python, JavaScript, SQL सीखो', '🚀 Online courses लो, Projects बनाओ'],
+            salary: ['💰 Entry level: ₹2-4 LPA', '📈 Experience से salary बढ़ता है', '🎯 Salary negotiate करने के लिए skills highlight करो'],
+            default: ['👋 नमस्ते! Job, Interview, Skills के बारे में पूछो', '📚 मैं career guidance दे सकता हूँ', '🎯 आपका सवाल क्या है?']
+        };
+
+        const jobs = [
+            { title: 'Frontend Developer', company: 'Tech Startup', location: 'Remote', salary: '₹4-6 LPA', skills: ['React', 'JavaScript', 'CSS'] },
+            { title: 'Data Analyst', company: 'Finance Corp', location: 'Mumbai', salary: '₹3-5 LPA', skills: ['Excel', 'SQL', 'Python'] },
+            { title: 'Content Writer', company: 'Digital Agency', location: 'Bangalore', salary: '₹2-3 LPA', skills: ['Writing', 'SEO'] },
+            { title: 'Java Backend Developer', company: 'Enterprise Solutions', location: 'Pune', salary: '₹5-7 LPA', skills: ['Java', 'Spring Boot'] },
+            { title: 'Digital Marketing Executive', company: 'E-commerce Brand', location: 'Remote', salary: '₹2.5-4 LPA', skills: ['Google Ads', 'Analytics'] },
+            { title: 'Accountant', company: 'Accounting Firm', location: 'Delhi', salary: '₹2-3.5 LPA', skills: ['Accounting', 'Tally'] }
+        ];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            if (tabName === 'jobs') renderJobs();
+        }
+
+        function renderJobs() {
+            const jobsGrid = document.getElementById('jobsGrid');
+            jobsGrid.innerHTML = jobs.map(job => `
+                <div class="job-card">
+                    <div class="job-title">${job.title}</div>
+                    <div style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 0.5rem;">${job.company} • ${job.location}</div>
+                    <div class="job-salary">${job.salary}</div>
+                    <div class="job-skills">${job.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+                    <div class="job-actions">
+                        <button class="btn btn-primary" onclick="showNotification('✅ Applied for ${job.title}')">Apply</button>
+                        <button class="btn btn-secondary" onclick="showNotification('🔔 Alert set')">Alert</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function identifyTopic(text) {
+            const lower = text.toLowerCase();
+            if (lower.includes('job')) return 'job';
+            if (lower.includes('interview')) return 'interview';
+            if (lower.includes('skill')) return 'skill';
+            if (lower.includes('salary')) return 'salary';
+            return 'default';
+        }
+
+        function getRandomResponse(topic) {
+            const responses = demoResponses[topic] || demoResponses.default;
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const messagesDiv = document.getElementById('messages');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerHTML = `<div class="message-bubble">${text}</div>`;
+            messagesDiv.appendChild(userMsg);
+            input.value = '';
+            setTimeout(() => {
+                const topic = identifyTopic(text);
+                const response = getRandomResponse(topic);
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'message ai';
+                aiMsg.innerHTML = `<div class="message-bubble">${response}</div>`;
+                messagesDiv.appendChild(aiMsg);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 1000);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        function setTopic(topic) {
+            document.getElementById('chatInput').value = topic;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark-theme');
+            body.classList.toggle('light-theme');
+            event.target.textContent = body.classList.contains('dark-theme') ? '🌙 Dark' : '☀️ Light';
+        }
+
+        function changeTheme(theme) {
+            const body = document.body;
+            if (theme === 'light') {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+            } else {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+            }
+        }
+
+        function saveSettings() {
+            const name = document.getElementById('assistantName').value;
+            localStorage.setItem('assistantName', name);
+            showNotification('✅ Settings saved!');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
